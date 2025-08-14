@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Edit Student - Student Management</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}?v={{ static_version }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div class="container my-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-6 col-md-8">
+        <!-- Header with breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none"><i class="fas fa-home me-1"></i>Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Edit Student</li>
+          </ol>
+        </nav>
+
+        <!-- Main card -->
+        <div class="card shadow-lg border-0">
+          <div class="card-header bg-gradient-primary text-white text-center py-4">
+            <h2 class="mb-0"><i class="fas fa-user-edit me-2"></i>Edit Student</h2>
+            <p class="mb-0 mt-2 opacity-75">Update student information</p>
+          </div>
+          
+          <div class="card-body p-4">
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-{{ 'exclamation-triangle' if category == 'danger' else 'check-circle' }} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <!-- Current Student Info -->
+            <div class="alert alert-info border-0 mb-4">
+              <div class="d-flex align-items-center">
+                <i class="fas fa-info-circle fa-2x text-info me-3"></i>
+                <div>
+                  <h6 class="alert-heading mb-1">Editing Student</h6>
+                  <p class="mb-0">You are currently editing <strong>{{ student['name'] }}</strong> (ID: {{ student['id'] }})</p>
+                </div>
+              </div>
+            </div>
+
+            <form method="post" id="editStudentForm" class="needs-validation" novalidate>
+              <!-- Name field -->
+              <div class="form-floating mb-4">
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="name" 
+                  name="name" 
+                  placeholder=" "
+                  value="{{ student['name'] }}"
+                  required
+                  pattern="^[a-zA-Z\s]{2,50}$"
+                  maxlength="50"
+                >
+                <label for="name">
+                  <i class="fas fa-user me-2"></i>Full Name
+                </label>
+                <div class="form-text">
+                  <i class="fas fa-info-circle me-1"></i>Enter the student's full name
+                </div>
+              </div>
+
+              <!-- Email field -->
+              <div class="form-floating mb-4">
+                <input 
+                  type="email" 
+                  class="form-control" 
+                  id="email" 
+                  name="email" 
+                  placeholder=" "
+                  value="{{ student['email'] }}"
+                  required
+                  pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                >
+                <label for="email">
+                  <i class="fas fa-envelope me-2"></i>Email Address
+                </label>
+                <div class="form-text">
+                  <i class="fas fa-info-circle me-1"></i>Must be a unique email address
+                </div>
+              </div>
+
+              <!-- Course field -->
+              <div class="form-floating mb-4">
+                <select class="form-select" id="course" name="course" required>
+                  <option value="">Select a course</option>
+                  <option value="Computer Science" {{ 'selected' if student['course'] == 'Computer Science' else '' }}>Computer Science</option>
+                  <option value="Engineering" {{ 'selected' if student['course'] == 'Engineering' else '' }}>Engineering</option>
+                  <option value="Business Administration" {{ 'selected' if student['course'] == 'Business Administration' else '' }}>Business Administration</option>
+                  <option value="Mathematics" {{ 'selected' if student['course'] == 'Mathematics' else '' }}>Mathematics</option>
+                  <option value="Physics" {{ 'selected' if student['course'] == 'Physics' else '' }}>Physics</option>
+                  <option value="Chemistry" {{ 'selected' if student['course'] == 'Chemistry' else '' }}>Chemistry</option>
+                  <option value="Biology" {{ 'selected' if student['course'] == 'Biology' else '' }}>Biology</option>
+                  <option value="Psychology" {{ 'selected' if student['course'] == 'Psychology' else '' }}>Psychology</option>
+                  <option value="Economics" {{ 'selected' if student['course'] == 'Economics' else '' }}>Economics</option>
+                  <option value="Literature" {{ 'selected' if student['course'] == 'Literature' else '' }}>Literature</option>
+                  <option value="History" {{ 'selected' if student['course'] == 'History' else '' }}>History</option>
+                  <option value="Art" {{ 'selected' if student['course'] == 'Art' else '' }}>Art</option>
+                  <option value="Music" {{ 'selected' if student['course'] == 'Music' else '' }}>Music</option>
+                  <option value="Other" {{ 'selected' if student['course'] == 'Other' else '' }}>Other</option>
+                </select>
+                <label for="course">
+                  <i class="fas fa-graduation-cap me-2"></i>Course
+                </label>
+                <div class="form-text">
+                  <i class="fas fa-info-circle me-1"></i>Choose the student's course of study
+                </div>
+              </div>
+
+              <!-- Action buttons -->
+              <div class="d-grid gap-3 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-lg">
+                  <i class="fas fa-arrow-left me-2"></i>Cancel
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                  <i class="fas fa-save me-2"></i>Update Student
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Student Details Card -->
+        <div class="card mt-4 border-0 bg-light">
+          <div class="card-body">
+            <h6 class="card-title text-muted">
+              <i class="fas fa-user me-2"></i>Current Student Details
+            </h6>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label text-muted small">Student ID</label>
+                <div class="fw-semibold">
+                  <span class="badge bg-secondary rounded-pill">{{ student['id'] }}</span>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label text-muted small">Current Course</label>
+                <div class="fw-semibold">
+                  <span class="badge bg-light text-dark border">
+                    <i class="fas fa-graduation-cap me-1"></i>{{ student['course'] }}
+                  </span>
+                </div>
+              </div>
+              <div class="col-12 mb-3">
+                <label class="form-label text-muted small">Current Name</label>
+                <div class="fw-semibold fs-5">{{ student['name'] }}</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label text-muted small">Current Email</label>
+                <div class="fw-semibold">
+                  <a href="mailto:{{ student['email'] }}" class="text-decoration-none">
+                    <i class="fas fa-envelope me-1 text-muted"></i>{{ student['email'] }}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Help card -->
+        <div class="card mt-4 border-0 bg-light">
+          <div class="card-body">
+            <h6 class="card-title text-muted">
+              <i class="fas fa-lightbulb me-2"></i>Quick Tips
+            </h6>
+            <ul class="list-unstyled mb-0 small text-muted">
+              <li><i class="fas fa-check-circle text-success me-2"></i>All fields are required</li>
+              <li><i class="fas fa-check-circle text-success me-2"></i>Email must be unique</li>
+              <li><i class="fas fa-check-circle text-success me-2"></i>Name should be 2-50 characters</li>
+              <li><i class="fas fa-check-circle text-success me-2"></i>Changes are saved immediately</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Form validation script -->
+  <script>
+    // Form validation
+    (function() {
+      'use strict';
+      window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+          form.addEventListener('submit', function(event) {
+            if (form.checkValidity() === false) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+          }, false);
+        });
+      }, false);
+    })();
+
+    // Real-time validation feedback and floating label handling
+    document.addEventListener('DOMContentLoaded', function() {
+      const inputs = document.querySelectorAll('.form-control, .form-select');
+      
+      inputs.forEach(input => {
+        // Handle floating labels
+        function updateFloatingLabel() {
+          const label = input.nextElementSibling;
+          if (label && label.tagName === 'LABEL') {
+            if (input.value.trim() !== '' || input === document.activeElement) {
+              label.classList.add('active');
+            } else {
+              label.classList.remove('active');
+            }
+          }
+        }
+
+        // Initial state
+        updateFloatingLabel();
+
+        // Input events
+        input.addEventListener('input', function() {
+          updateFloatingLabel();
+          
+          if (this.checkValidity()) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+          } else {
+            this.classList.remove('is-valid');
+            this.classList.add('is-invalid');
+          }
+        });
+
+        // Focus events
+        input.addEventListener('focus', function() {
+          updateFloatingLabel();
+        });
+
+        // Blur events
+        input.addEventListener('blur', function() {
+          updateFloatingLabel();
+          if (this.value.trim() === '') {
+            this.classList.remove('is-valid', 'is-invalid');
+          }
+        });
+
+        // Special handling for select dropdowns
+        if (input.tagName === 'SELECT') {
+          input.addEventListener('change', function() {
+            updateFloatingLabel();
+          });
+        }
+      });
+
+      // Auto-focus on first input
+      document.getElementById('name').focus();
+    });
+  </script>
+</body>
+</html>

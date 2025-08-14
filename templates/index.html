@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Student Management System</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}?v={{ static_version }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div class="container my-4">
+    <!-- Header Section -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h1 class="display-6 fw-bold text-white mb-1">
+              <i class="fas fa-graduation-cap me-3"></i>Student Management
+            </h1>
+            <p class="text-white-50 mb-0">Manage your student records efficiently</p>
+          </div>
+          <a class="btn btn-primary btn-lg shadow-sm" href="{{ url_for('add') }}">
+            <i class="fas fa-plus me-2"></i>Add Student
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+      <div class="col-lg-4 col-md-6 mx-auto">
+        <div class="card stat-card bg-gradient-primary text-white border-0 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h3 class="mb-0 fw-bold">{{ students|length }}</h3>
+                <p class="mb-0 opacity-75">Total Students</p>
+              </div>
+              <div class="stat-icon">
+                <i class="fas fa-users fa-2x opacity-75"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-{{ 'exclamation-triangle' if category == 'danger' else 'check-circle' }} me-2"></i>
+            {{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Search and Filter Section -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0">
+                <i class="fas fa-search text-muted"></i>
+              </span>
+              <input type="text" class="form-control border-start-0" id="searchInput" placeholder="Search students by name, email, or course...">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select" id="courseFilter">
+              <option value="">All Courses</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Business Administration">Business Administration</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Biology">Biology</option>
+              <option value="Psychology">Psychology</option>
+              <option value="Economics">Economics</option>
+              <option value="Literature">Literature</option>
+              <option value="History">History</option>
+              <option value="Art">Art</option>
+              <option value="Music">Music</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <button class="btn btn-outline-secondary w-100" id="clearFilters">
+              <i class="fas fa-times me-2"></i>Clear Filters
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Students Table -->
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white border-0 py-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 fw-semibold">
+            <i class="fas fa-table me-2"></i>Student Records
+          </h5>
+          <span class="badge bg-primary rounded-pill" id="studentCount">{{ students|length }} students</span>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0" id="studentsTable">
+            <thead class="table-light">
+              <tr>
+                <th class="border-0">
+                  <i class="fas fa-hashtag me-1"></i>ID
+                </th>
+                <th class="border-0">
+                  <i class="fas fa-user me-1"></i>Name
+                </th>
+                <th class="border-0">
+                  <i class="fas fa-envelope me-1"></i>Email
+                </th>
+                <th class="border-0">
+                  <i class="fas fa-graduation-cap me-1"></i>Course
+                </th>
+                <th class="border-0 text-center">
+                  <i class="fas fa-cogs me-1"></i>Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for student in students %}
+              <tr class="student-row" data-course="{{ student['course'] }}">
+                <td class="align-middle">
+                  <span class="badge bg-secondary rounded-pill">{{ student['id'] }}</span>
+                </td>
+                <td class="align-middle">
+                  <div class="d-flex align-items-center">
+                    <div class="avatar me-3">
+                      <i class="fas fa-user-circle fa-2x text-primary"></i>
+                    </div>
+                    <div>
+                      <div class="fw-semibold">{{ student['name'] }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="align-middle">
+                  <a href="mailto:{{ student['email'] }}" class="text-decoration-none">
+                    <i class="fas fa-envelope me-1 text-muted"></i>{{ student['email'] }}
+                  </a>
+                </td>
+                <td class="align-middle">
+                  <span class="badge bg-light text-dark border">
+                    <i class="fas fa-graduation-cap me-1"></i>{{ student['course'] }}
+                  </span>
+                </td>
+                <td class="align-middle text-center">
+                  <div class="btn-group" role="group">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('edit', id=student['id']) }}" title="Edit Student">
+                      <i class="fas fa-edit"></i>
+                    </a>
+                                         <a class="btn btn-sm btn-outline-danger" href="{{ url_for('delete', id=student['id']) }}" title="Delete Student">
+                       <i class="fas fa-trash"></i>
+                     </a>
+                  </div>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="5" class="text-center py-5">
+                  <div class="empty-state">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No students found</h5>
+                    <p class="text-muted mb-3">Get started by adding your first student</p>
+                    <a href="{{ url_for('add') }}" class="btn btn-primary">
+                      <i class="fas fa-plus me-2"></i>Add First Student
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Custom JavaScript -->
+  <script>
+    // Search and filter functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('searchInput');
+      const courseFilter = document.getElementById('courseFilter');
+      const clearFiltersBtn = document.getElementById('clearFilters');
+      const studentRows = document.querySelectorAll('.student-row');
+      const studentCount = document.getElementById('studentCount');
+
+      function filterStudents() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const selectedCourse = courseFilter.value;
+        let visibleCount = 0;
+
+        studentRows.forEach(row => {
+          const name = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+          const email = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+          const course = row.getAttribute('data-course');
+          
+          const matchesSearch = name.includes(searchTerm) || email.includes(searchTerm);
+          const matchesCourse = !selectedCourse || course === selectedCourse;
+          
+          if (matchesSearch && matchesCourse) {
+            row.style.display = '';
+            visibleCount++;
+          } else {
+            row.style.display = 'none';
+          }
+        });
+
+        studentCount.textContent = `${visibleCount} students`;
+      }
+
+      searchInput.addEventListener('input', filterStudents);
+      courseFilter.addEventListener('change', filterStudents);
+      
+      clearFiltersBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        courseFilter.value = '';
+        filterStudents();
+      });
+    });
+
+    // Auto-hide alerts after 5 seconds
+    setTimeout(function() {
+      const alerts = document.querySelectorAll('.alert');
+      alerts.forEach(alert => {
+        const bsAlert = new bootstrap.Alert(alert);
+        bsAlert.close();
+      });
+    }, 5000);
+  </script>
+</body>
+</html>
